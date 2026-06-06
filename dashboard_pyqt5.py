@@ -3,21 +3,27 @@ import cv2
 import csv
 import os
 from datetime import datetime
+
+# IMPORTANTE: ultralytics debe importarse ANTES de PyQt5 en Windows
+from ultralytics import YOLO
+
 from PyQt5.QtWidgets import QApplication, QMainWindow, QLabel, QVBoxLayout, QWidget, QHBoxLayout, QPushButton
 from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtCore import QThread, pyqtSignal, Qt
-from ultralytics import YOLO
 
 class VideoThread(QThread):
     change_pixmap_signal = pyqtSignal(QImage)
     metricas_signal = pyqtSignal(int, int, int) 
 
+    def __init__(self):
+        super().__init__()
+        self.registro_acumulado = {}
+
     def run(self):
         modelo = YOLO('yolov8n-pose.pt')
         cap = cv2.VideoCapture(0)
         
-        self.registro_acumulado = {}
-        
+
         UMBRAL_FRAMES = 25 
 
         while True:
